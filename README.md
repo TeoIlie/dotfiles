@@ -14,9 +14,10 @@ where), so editing either path edits the same file.
 - **macOS** 15+ (zsh, Ghostty)
 
 The same files are used everywhere. The only per-platform branches are the
-dependency checks at the end of `install.sh` and how `notify.sh` shows its
-popup (a custom-icon copy of terminal-notifier on macOS, falling back to
-`osascript`; `notify-send` on Linux).
+dependency checks at the end of `install.sh`, the clipboard tool
+`tmux/clipboard.sh` runs (`pbcopy` on macOS; `wl-copy` or `xclip` on Linux),
+and how `notify.sh` shows its popup (a custom-icon copy of terminal-notifier on
+macOS, falling back to `osascript`; `notify-send` on Linux).
 
 `tmux.conf` is Omarchy's default tmux config. It lives at
 `~/.config/tmux/tmux.conf`, where Omarchy puts it, so `prefix q` (reload) works
@@ -45,7 +46,7 @@ changes them in a few ways that matter here:
   edits you don't want.
 - **`omarchy-refresh-tmux` overwrites the repo copy.** It copies Omarchy's
   default over `tmux.conf` through the link, which brings back the `C-Space`
-  prefix. Use `git checkout -- tmux/tmux.conf` to undo it.
+  prefix and drops the `clipboard.sh` copy path. Use `git checkout -- tmux/tmux.conf` to undo it.
 - **Themes still apply.** The tmux colours are named terminal colours (`blue`,
   `brightblack`), so they follow whichever Omarchy theme is active.
 - **Starship is already enabled.** Omarchy's `~/.bashrc` sources Omarchy's
@@ -105,14 +106,15 @@ changes them in a few ways that matter here:
    - A clipboard path for tmux copies. tmux sends each copy two ways:
      - **OSC 52** (`set-clipboard on`), through the terminal. Works locally and
        over SSH, but only in terminals that support it (Alacritty, Kitty,
-       Ghostty; not gnome-terminal).
-     - **`tmux/clipboard.sh`** (`copy-command`), which runs `wl-copy` (Wayland)
-       or `xclip` (X11) when the tmux client is on this machine's own desktop.
-       This is what makes copying work in gnome-terminal, including over
-       NoMachine. It does nothing for SSH clients, which rely on OSC 52. On
-       Ubuntu, install the tool for your session type:
-       `sudo apt install wl-clipboard` (Wayland) or `sudo apt install xclip` (X11).
-       Omarchy ships `wl-copy`.
+       Ghostty; not gnome-terminal or macOS Terminal.app).
+     - **`tmux/clipboard.sh`** (`copy-command`), which runs `pbcopy` (macOS),
+       `wl-copy` (Wayland) or `xclip` (X11) when the tmux client is on this
+       machine's own desktop. This is what makes copying work in gnome-terminal
+       (including over NoMachine) and Terminal.app. It does nothing for SSH clients, which rely on OSC 52. On
+       Ubuntu, install `xclip` (`sudo apt install xclip`): it covers both X11
+       and Wayland (through XWayland). If `wl-copy` is also installed, the
+       script uses it on Wayland instead. Omarchy ships `wl-copy`, and macOS
+       ships `pbcopy`.
    - Starship enabled in your shell: `eval "$(starship init bash)"` in `~/.bashrc`
      on Ubuntu (Omarchy already does this), or `eval "$(starship init zsh)"` in
      `~/.zshrc` on macOS
