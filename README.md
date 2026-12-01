@@ -102,9 +102,17 @@ changes them in a few ways that matter here:
    - tmux 3.3+ (for `display-popup -T` and `allow-passthrough`)
    - A [Nerd Font](https://www.nerdfonts.com) set as your terminal font (for the
      icons in the prompt's git status)
-   - A terminal that supports OSC 52 (e.g. Alacritty, Kitty, Ghostty): tmux
-     copies reach the system clipboard through the terminal (`set-clipboard on`),
-     with no separate clipboard tool
+   - A clipboard path for tmux copies. tmux sends each copy two ways:
+     - **OSC 52** (`set-clipboard on`), through the terminal. Works locally and
+       over SSH, but only in terminals that support it (Alacritty, Kitty,
+       Ghostty; not gnome-terminal).
+     - **`tmux/clipboard.sh`** (`copy-command`), which runs `wl-copy` (Wayland)
+       or `xclip` (X11) when the tmux client is on this machine's own desktop.
+       This is what makes copying work in gnome-terminal, including over
+       NoMachine. It does nothing for SSH clients, which rely on OSC 52. On
+       Ubuntu, install the tool for your session type:
+       `sudo apt install wl-clipboard` (Wayland) or `sudo apt install xclip` (X11).
+       Omarchy ships `wl-copy`.
    - Starship enabled in your shell: `eval "$(starship init bash)"` in `~/.bashrc`
      on Ubuntu (Omarchy already does this), or `eval "$(starship init zsh)"` in
      `~/.zshrc` on macOS

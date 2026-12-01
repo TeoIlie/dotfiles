@@ -14,6 +14,7 @@ BACKUP="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 # "source in repo:target on this machine"
 LINKS=(
   "tmux/tmux.conf:$HOME/.config/tmux/tmux.conf"
+  "tmux/clipboard.sh:$HOME/.config/tmux/clipboard.sh"
   "starship/starship.toml:$HOME/.config/starship.toml"
   "claude/hooks/notify.sh:$HOME/.claude/hooks/notify.sh"
 )
