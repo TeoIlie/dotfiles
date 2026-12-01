@@ -14,6 +14,7 @@ BACKUP="$HOME/.dotfiles_backup/$(date +%Y%m%d-%H%M%S)"
 # "source in repo:target on this machine"
 LINKS=(
   "tmux/tmux.conf:$HOME/.config/tmux/tmux.conf"
+  "tmux/clipboard.sh:$HOME/.config/tmux/clipboard.sh"
   "starship/starship.toml:$HOME/.config/starship.toml"
   "claude/hooks/notify.sh:$HOME/.claude/hooks/notify.sh"
 )
@@ -58,6 +59,8 @@ if [ "$(uname)" = Linux ]; then
   for cmd in notify-send paplay; do
     command -v "$cmd" >/dev/null || echo "missing  $cmd (see README)"
   done
+  command -v wl-copy >/dev/null || command -v xclip >/dev/null ||
+    echo "missing  xclip or wl-copy (tmux copies in gnome-terminal; see README)"
   [ -e /usr/share/sounds/freedesktop/stereo/complete.oga ] ||
     echo "missing  notification sounds (install sound-theme-freedesktop)"
   # Omarchy's ~/.bashrc enables starship by sourcing Omarchy's default/bash/rc
