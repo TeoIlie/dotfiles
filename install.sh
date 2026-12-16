@@ -16,6 +16,7 @@ LINKS=(
   "tmux/tmux.conf:$HOME/.config/tmux/tmux.conf"
   "tmux/clipboard.sh:$HOME/.config/tmux/clipboard.sh"
   "starship/starship.toml:$HOME/.config/starship.toml"
+  "blesh/blerc:$HOME/.blerc"
   "claude/hooks/notify.sh:$HOME/.claude/hooks/notify.sh"
 )
 
@@ -66,6 +67,12 @@ if [ "$(uname)" = Linux ]; then
   # Omarchy's ~/.bashrc enables starship by sourcing Omarchy's default/bash/rc
   grep -qsE "starship init|/default/bash/rc" "$HOME/.bashrc" ||
     echo "warning  starship isn't enabled in ~/.bashrc (see README)"
+  # ble.sh is optional: without it, ~/.blerc is never read
+  if [ ! -f "$HOME/.local/share/blesh/ble.sh" ]; then
+    echo "optional ble.sh isn't installed; ~/.blerc is unused (see README)"
+  elif ! grep -qs "blesh/ble.sh" "$HOME/.bashrc"; then
+    echo "warning  ble.sh isn't loaded in ~/.bashrc (see README)"
+  fi
 else
   # macOS uses zsh by default
   grep -qs "starship init" "$HOME/.zshrc" ||

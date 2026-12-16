@@ -1,7 +1,7 @@
 # dotfiles
 
-My tmux, starship and Claude Code configs, kept in sync across machines with git
-and symlinks.
+My tmux, starship, ble.sh and Claude Code configs, kept in sync across machines
+with git and symlinks.
 
 The real files live in this repo. `install.sh` symlinks each one to where its
 program expects it (the `LINKS` list at the top of the script shows what goes
@@ -118,6 +118,7 @@ changes them in a few ways that matter here:
    - Starship enabled in your shell: `eval "$(starship init bash)"` in `~/.bashrc`
      on Ubuntu (Omarchy already does this), or `eval "$(starship init zsh)"` in
      `~/.zshrc` on macOS
+   - Optionally, ble.sh: see [ble.sh (optional)](#blesh-optional)
 2. Clone the repo and run the installer:
 
    ```bash
@@ -143,7 +144,7 @@ changes them in a few ways that matter here:
 tmux source-file ~/.config/tmux/tmux.conf   # or: prefix + q
 ```
 
-Starship picks up changes on the next prompt.
+Starship picks up changes on the next prompt, and ble.sh in new shells.
 
 **Save and share the change:**
 
@@ -164,6 +165,33 @@ tmux source-file ~/.config/tmux/tmux.conf
 
 Pulled edits take effect immediately because the files are symlinked. You only
 need to re-run `install.sh` after adding a new config to the repo.
+
+## ble.sh (optional)
+
+[ble.sh](https://github.com/akinomyoga/ble.sh) adds syntax highlighting and
+autosuggestions to bash. `blesh/blerc` (linked to `~/.blerc`) sets its colours,
+using only the 16 basic ones so they follow the terminal theme.
+
+It's bash-only, and only ble.sh reads `~/.blerc`, so the link does nothing on
+machines without ble.sh or on macOS with zsh. To use it:
+
+1. Install it, from a temporary directory. Use this on Omarchy too, rather than
+   the AUR package, so the path matches the lines below:
+
+   ```bash
+   curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf -
+   bash ble-nightly/ble.sh --install ~/.local/share
+   ```
+
+2. Add both lines to `~/.bashrc`. They do nothing if ble.sh isn't installed:
+
+   ```bash
+   # near the top
+   [[ $- == *i* && -f ~/.local/share/blesh/ble.sh ]] && source -- ~/.local/share/blesh/ble.sh --noattach
+
+   # at the very end, after starship, fzf and completion
+   [[ ! ${BLE_VERSION-} ]] || ble-attach
+   ```
 
 ## Claude Code
 

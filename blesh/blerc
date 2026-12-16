@@ -1,0 +1,27 @@
+# ~/.blerc — ble.sh settings (loaded automatically by ble.sh)
+# Only the 16 basic colors are used (names, or 8 = "bright black" gray), so the
+# terminal theme picks the actual shades and it works in both light and dark themes.
+
+# --- Commands: zsh-syntax-highlighting style (green = valid, red = invalid) ---
+ble-face -s command_file        fg=green
+ble-face -s command_builtin     fg=green
+ble-face -s command_alias       fg=green
+ble-face -s command_function    fg=green
+ble-face -s command_keyword     fg=yellow
+ble-face -s command_directory   fg=blue,underline
+ble-face -s syntax_error        fg=red,bold        # unknown command: red text, no red block
+
+# --- Arguments ---
+ble-face -s syntax_quoted       fg=yellow
+ble-face -s syntax_comment      fg=8,italic
+ble-face -s syntax_varname      fg=cyan
+ble-face -s syntax_param_expansion fg=cyan
+ble-face -s filename_directory  fg=blue,underline
+ble-face -s filename_executable fg=green,underline
+
+# --- Autosuggestion ghost text: dim gray, no background box ---
+ble-face -s auto_complete       fg=8
+
+# --- Quieter status markers ---
+bleopt exec_errexit_mark=$'\e[31m✘ %d\e[m'   # shown when a command fails
+bleopt prompt_eol_mark=$'\e[90m⏎\e[m'         # shown when output has no trailing newline
