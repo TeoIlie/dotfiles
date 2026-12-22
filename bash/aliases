@@ -1,0 +1,8 @@
+# Aliases shared across all machines, linked to ~/.bash_aliases_shared.
+# Keep them working in both bash and zsh (macOS).
+# Machine-specific aliases go in ~/.bash_aliases, which isn't synced.
+alias cl="claude"
+alias tmls="tmux ls"
+alias tmat="tmux a -t"
+alias tmns="tmux new -s"
+alias tmkl="tmux kill-session -t"

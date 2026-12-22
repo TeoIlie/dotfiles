@@ -1,7 +1,7 @@
 # dotfiles
 
-My tmux, starship, ble.sh and Claude Code configs, kept in sync across machines
-with git and symlinks.
+My tmux, starship, ble.sh and Claude Code configs and shell aliases, kept in
+sync across machines with git and symlinks.
 
 The real files live in this repo. `install.sh` symlinks each one to where its
 program expects it (the `LINKS` list at the top of the script shows what goes
@@ -118,6 +118,7 @@ changes them in a few ways that matter here:
    - Starship enabled in your shell: `eval "$(starship init bash)"` in `~/.bashrc`
      on Ubuntu (Omarchy already does this), or `eval "$(starship init zsh)"` in
      `~/.zshrc` on macOS
+   - The shared aliases loaded in your shell: see [Shell aliases](#shell-aliases)
    - Optionally, ble.sh: see [ble.sh (optional)](#blesh-optional)
 2. Clone the repo and run the installer:
 
@@ -144,7 +145,8 @@ changes them in a few ways that matter here:
 tmux source-file ~/.config/tmux/tmux.conf   # or: prefix + q
 ```
 
-Starship picks up changes on the next prompt, and ble.sh in new shells.
+Starship picks up changes on the next prompt, and ble.sh and aliases in new
+shells.
 
 **Save and share the change:**
 
@@ -165,6 +167,24 @@ tmux source-file ~/.config/tmux/tmux.conf
 
 Pulled edits take effect immediately because the files are symlinked. You only
 need to re-run `install.sh` after adding a new config to the repo.
+
+## Shell aliases
+
+`bash/aliases` (linked to `~/.bash_aliases_shared`) holds the aliases every
+machine gets. Machine-specific ones go in `~/.bash_aliases`, which isn't synced.
+
+Load the shared file by adding this line once per machine:
+
+```bash
+[ -f ~/.bash_aliases_shared ] && . ~/.bash_aliases_shared
+```
+
+- **Ubuntu:** in `~/.bashrc`, just above the block that loads `~/.bash_aliases`,
+  so a local alias overrides a shared one with the same name.
+- **Omarchy:** in `~/.bashrc`, after the line that sources Omarchy's
+  `default/bash/rc`. Omarchy doesn't load `~/.bash_aliases`, so if you want local
+  aliases too, add a similar line for it after this one.
+- **macOS:** in `~/.zshrc`. The aliases must therefore work in zsh as well as bash.
 
 ## ble.sh (optional)
 

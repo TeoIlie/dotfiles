@@ -17,6 +17,7 @@ LINKS=(
   "tmux/clipboard.sh:$HOME/.config/tmux/clipboard.sh"
   "starship/starship.toml:$HOME/.config/starship.toml"
   "blesh/blerc:$HOME/.blerc"
+  "bash/aliases:$HOME/.bash_aliases_shared"
   "claude/hooks/notify.sh:$HOME/.claude/hooks/notify.sh"
 )
 
@@ -67,6 +68,8 @@ if [ "$(uname)" = Linux ]; then
   # Omarchy's ~/.bashrc enables starship by sourcing Omarchy's default/bash/rc
   grep -qsE "starship init|/default/bash/rc" "$HOME/.bashrc" ||
     echo "warning  starship isn't enabled in ~/.bashrc (see README)"
+  grep -qsF ".bash_aliases_shared" "$HOME/.bashrc" ||
+    echo "warning  shared aliases aren't loaded in ~/.bashrc (see README)"
   # ble.sh is optional: without it, ~/.blerc is never read
   if [ ! -f "$HOME/.local/share/blesh/ble.sh" ]; then
     echo "optional ble.sh isn't installed; ~/.blerc is unused (see README)"
@@ -77,6 +80,8 @@ else
   # macOS uses zsh by default
   grep -qs "starship init" "$HOME/.zshrc" ||
     echo "warning  starship isn't enabled in ~/.zshrc (see README)"
+  grep -qsF ".bash_aliases_shared" "$HOME/.zshrc" ||
+    echo "warning  shared aliases aren't loaded in ~/.zshrc (see README)"
   [ -x "$HOME/Applications/ClaudeNotifier.app/Contents/MacOS/terminal-notifier" ] ||
     echo "missing  ClaudeNotifier.app; notify.sh falls back to osascript (see README)"
 fi
