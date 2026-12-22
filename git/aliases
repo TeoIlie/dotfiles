@@ -1,0 +1,7 @@
+# Git aliases shared across machines, linked to ~/.config/git/aliases.
+# Each machine's git config loads it with an [include] (see README).
+[alias]
+	co = checkout
+	br = branch
+	ci = commit
+	st = status

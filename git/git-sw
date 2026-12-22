@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# git sw [query]: fuzzy-pick a branch and switch to it.
+# Local branches first (newest first), then remote-only ones; picking a remote
+# branch creates a local branch tracking it. Run `git fetch` first for fresh remotes.
+set -euo pipefail
+git rev-parse --git-dir >/dev/null        # outside a repo: git's own error, exit
+
+ref=$(
+  { git for-each-ref --sort=-committerdate --format='%(refname:short)%09%(refname)' refs/heads
+    git for-each-ref --sort=-committerdate \
+      --format='%(if)%(symref)%(then)%(else)%(refname:short)%09%(refname)%(end)' refs/remotes
+  } |
+  awk -F'\t' 'NF == 2 { n = $1; if ($2 ~ /^refs\/remotes\//) sub(/^[^\/]*\//, "", n); if (!seen[n]++) print }' |
+  fzf --height 40% --reverse --query="$*" --delimiter='\t' --with-nth=1 \
+      --preview 'git log --oneline --graph --color=always -20 {2}' |
+  cut -f2
+)
+
+case $ref in
+  refs/heads/*)   git switch "${ref#refs/heads/}" ;;
+  refs/remotes/*) git switch --track "${ref#refs/remotes/}" ;;
+esac

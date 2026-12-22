@@ -18,6 +18,8 @@ LINKS=(
   "starship/starship.toml:$HOME/.config/starship.toml"
   "blesh/blerc:$HOME/.blerc"
   "bash/aliases:$HOME/.bash_aliases_shared"
+  "git/aliases:$HOME/.config/git/aliases"
+  "git/git-sw:$HOME/.local/bin/git-sw"
   "claude/hooks/notify.sh:$HOME/.claude/hooks/notify.sh"
 )
 
@@ -51,9 +53,15 @@ if command -v tmux >/dev/null && tmux info >/dev/null 2>&1; then
 fi
 
 # Warn about anything the configs need but this script doesn't install
-for cmd in tmux starship jq; do
+for cmd in tmux starship jq fzf; do
   command -v "$cmd" >/dev/null || echo "missing  $cmd (see README)"
 done
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) echo "warning  ~/.local/bin isn't on PATH, so git sw won't run (see README)" ;;
+esac
+git config --global --get-all include.path 2>/dev/null | grep -qF "config/git/aliases" ||
+  echo "warning  shared git aliases aren't included in your git config (see README)"
 [ ! -e "$HOME/.tmux.conf" ] ||
   echo "warning  ~/.tmux.conf exists and tmux loads it too; delete it"
 

@@ -1,7 +1,7 @@
 # dotfiles
 
-My tmux, starship, ble.sh and Claude Code configs and shell aliases, kept in
-sync across machines with git and symlinks.
+My tmux, starship, ble.sh and Claude Code configs, shell and git aliases, and a
+git branch picker, kept in sync across machines with git and symlinks.
 
 The real files live in this repo. `install.sh` symlinks each one to where its
 program expects it (the `LINKS` list at the top of the script shows what goes
@@ -52,6 +52,9 @@ changes them in a few ways that matter here:
 - **Starship is already enabled.** Omarchy's `~/.bashrc` sources Omarchy's
   `default/bash/rc`, which runs `starship init`, so you don't need to add it.
   `install.sh` recognises this.
+- **Git config may be rewritten.** If an Omarchy update replaces
+  `~/.config/git/config`, the include for the [shared git aliases](#git) goes
+  with it. `install.sh` warns when it's missing.
 
 ## macOS notes
 
@@ -83,14 +86,14 @@ changes them in a few ways that matter here:
 
    ```bash
    # Ubuntu (starship isn't in 24.04's apt)
-   sudo apt install tmux jq libnotify-bin pulseaudio-utils sound-theme-freedesktop
+   sudo apt install tmux jq fzf libnotify-bin pulseaudio-utils sound-theme-freedesktop
    curl -sS https://starship.rs/install.sh | sh
 
    # Omarchy (most of these are preinstalled)
-   sudo pacman -S --needed tmux starship jq libnotify sound-theme-freedesktop
+   sudo pacman -S --needed tmux starship jq fzf libnotify sound-theme-freedesktop
 
    # macOS (jq ships with macOS 15)
-   brew install tmux
+   brew install tmux fzf
    curl -sS https://starship.rs/install.sh | sh
    ```
 
@@ -119,6 +122,9 @@ changes them in a few ways that matter here:
      on Ubuntu (Omarchy already does this), or `eval "$(starship init zsh)"` in
      `~/.zshrc` on macOS
    - The shared aliases loaded in your shell: see [Shell aliases](#shell-aliases)
+   - The shared git aliases included in your git config: see [Git](#git)
+   - `~/.local/bin` on your PATH, for `git sw`. Ubuntu and Omarchy already have
+     it; on macOS add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc`
    - Optionally, ble.sh: see [ble.sh (optional)](#blesh-optional)
 2. Clone the repo and run the installer:
 
@@ -185,6 +191,39 @@ Load the shared file by adding this line once per machine:
   `default/bash/rc`. Omarchy doesn't load `~/.bash_aliases`, so if you want local
   aliases too, add a similar line for it after this one.
 - **macOS:** in `~/.zshrc`. The aliases must therefore work in zsh as well as bash.
+
+## Git
+
+**Aliases.** `git/aliases` (linked to `~/.config/git/aliases`) holds the git
+aliases every machine gets (`git co`, `git br`, `git ci`, `git st`). Only
+aliases are shared: name, email, credential helpers and other settings stay in
+each machine's own git config. Load the shared file once per machine:
+
+```bash
+git config --global --add include.path ~/.config/git/aliases
+```
+
+This writes to whichever global config the machine uses (`~/.gitconfig` or
+`~/.config/git/config`). The include goes at the end of that file, so a shared
+alias wins over a local one with the same name.
+
+**`git sw`.** `git/git-sw` (linked to `~/.local/bin/git-sw`) is an fzf branch
+picker. Git runs any `git-<name>` program on your PATH as `git <name>`.
+
+```bash
+git sw          # pick a branch and switch to it
+git sw login    # same, with "login" already typed into the search
+```
+
+- Local branches come first, newest first, then remote branches you have no
+  local copy of. The preview shows the branch's last 20 commits.
+- Picking a remote branch (e.g. `origin/feature-x`) creates a local
+  `feature-x` that tracks it.
+- The remote list is as of your last fetch, so run `git fetch` first if you
+  expect new branches.
+- Esc cancels. If `git switch` can't switch (uncommitted changes in the way,
+  or the branch is checked out in another worktree), it says why and nothing
+  changes.
 
 ## ble.sh (optional)
 
